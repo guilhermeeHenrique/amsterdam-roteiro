@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Amsterdam — Roteiro Interativo</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --primary:#1F5D7A;
+      --secondary:#F59E0B;
+      --bg:#F4F7FB;
+      --card:#FFFFFF;
+      --text:#15202B;
+      --muted:#6B7280;
+      --line:#E5E7EB;
+      --done:#22C55E;
+      --paid:#EF4444;
+      --free:#10B981;
+      --shadow:0 10px 30px rgba(15, 23, 42, .08);
+      --radius:18px;
+      --radius-sm:12px;
+      --ring:0 0 0 3px rgba(31,93,122,.18);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    a{color:inherit;text-decoration:none}
+
+    .header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:linear-gradient(180deg, rgba(31,93,122,1), rgba(31,93,122,.96));
+      color:#fff;
+      box-shadow:0 8px 22px rgba(0,0,0,.12);
+      backdrop-filter:blur(10px);
+    }
+
+    .header-inner{
+      max-width:1200px;
+      margin:0 auto;
+      padding:14px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .title-wrap{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:220px;
+    }
+
+    .title{
+      font-family:Poppins,Inter,sans-serif;
+      font-size:20px;
+      font-weight:800;
+      line-height:1.1;
+    }
+
+    .subtitle{
+      font-size:13px;
+      opacity:.92;
+      line-height:1.3;
+    }
+
+    .stats{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+      padding:9px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.20);
+      font-size:13px;
+    }
+
+    .pill strong{font-weight:800}
+
+    .dot{
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      background:rgba(255,255,255,.75);
+    }
+    .dot.done{background:var(--done)}
+    .dot.money{background:var(--secondary)}
+
+    .btn{
+      border:0;
+      cursor:pointer;
+      border-radius:999px;
+      padding:10px 14px;
+      font-size:13px;
+      font-weight:800;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      transition:.15s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn:focus{outline:none;box-shadow:var(--ring)}
+    .btn.primary{
+      background:var(--secondary);
+      color:#1f2937;
+    }
+    .btn.secondary{
+      background:rgba(255,255,255,.12);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.20);
+    }
+
+    .filters{
+      display:none;
+      max-width:1200px;
+      margin:0 auto;
+      padding:0 14px 14px;
+    }
+    .filters.open{display:block}
+
+    .filters-card{
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:18px;
+      padding:12px;
+    }
+
+    .filters-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .field label{
+      font-size:12px;
+      opacity:.92;
+    }
+
+    select,input{
+      width:100%;
+      border-radius:12px;
+      padding:11px 12px;
+      border:1px solid rgba(255,255,255,.22);
+      background:rgba(255,255,255,.12);
+      color:#fff;
+      font-size:14px;
+      outline:none;
+    }
+    select:focus,input:focus{box-shadow:var(--ring)}
+    option{color:#111827}
+
+    .filter-actions{
+      margin-top:10px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:18px auto 80px;
+      padding:0 14px;
+    }
+
+    .quickbar{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .info-card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(17,24,39,.06);
+      padding:14px;
+    }
+
+    .info-title{
+      font-family:Poppins,Inter,sans-serif;
+      font-weight:800;
+      font-size:16px;
+      margin:0 0 8px;
+    }
+
+    .info-text{
+      color:#334155;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      background:#F8FAFC;
+      border:1px solid var(--line);
+      color:#334155;
+    }
+
+    .days{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .day-card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(17,24,39,.06);
+      overflow:hidden;
+    }
+
+    .day-head{
+      padding:16px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .day-left{
+      min-width:250px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .badges{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+      border:1px solid rgba(17,24,39,.08);
+      background:#F8FAFC;
+      color:#0f172a;
+    }
+
+    .badge .mini{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+    }
+    .badge.city .mini{background:var(--primary)}
+    .badge.date .mini{background:var(--secondary)}
+    .badge.progress .mini{background:var(--done)}
+    .badge.zone .mini{background:#64748B}
+
+    .day-title{
+      font-family:Poppins,Inter,sans-serif;
+      font-size:18px;
+      font-weight:800;
+      line-height:1.2;
+      margin:0;
+    }
+
+    .day-sub{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .wx{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      background:#F8FAFC;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:8px 10px;
+      font-size:13px;
+      color:#334155;
+      width:fit-content;
+    }
+
+    .toggle{
+      background:rgba(31,93,122,.10);
+      color:var(--primary);
+      border:1px solid rgba(31,93,122,.18);
+      border-radius:999px;
+      padding:10px 13px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:13px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+    .toggle:focus{outline:none;box-shadow:var(--ring)}
+
+    .day-body{
+      display:none;
+      border-top:1px solid var(--line);
+      padding:14px 16px 16px;
+    }
+    .day-body.open{display:block}
+
+    .section{
+      margin-top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .section-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:13px;
+      font-weight:900;
+      color:#0f172a;
+    }
+    .section-title span{
+      color:var(--muted);
+      font-weight:700;
+      font-size:12px;
+    }
+
+    .activity{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(17,24,39,.07);
+      background:#fff;
+    }
+
+    .check{
+      width:22px;
+      height:22px;
+      margin-top:2px;
+      accent-color:var(--done);
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+
+    .act-main{
+      flex:1;
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .act-name{
+      margin:0;
+      font-size:15px;
+      font-weight:900;
+      line-height:1.25;
+    }
+
+    .act-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+      border:1px solid rgba(17,24,39,.08);
+      white-space:nowrap;
+    }
+    .tag.time{background:#F8FAFC;color:#334155;border-color:#E5E7EB}
+    .tag.paid{background:rgba(239,68,68,.10);color:#991B1B;border-color:rgba(239,68,68,.20)}
+    .tag.free{background:rgba(16,185,129,.10);color:#065F46;border-color:rgba(16,185,129,.20)}
+    .tag.must{background:rgba(31,93,122,.10);color:var(--primary);border-color:rgba(31,93,122,.20)}
+    .tag.food{background:rgba(245,158,11,.13);color:#92400E;border-color:rgba(245,158,11,.22)}
+    .tag.move{background:rgba(99,102,241,.10);color:#3730A3;border-color:rgba(99,102,241,.18)}
+
+    .act-desc{
+      color:#334155;
+      font-size:13px;
+      line-height:1.48;
+    }
+
+    .act-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:4px;
+    }
+
+    .link-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:800;
+      color:var(--primary);
+      background:rgba(31,93,122,.10);
+      border:1px solid rgba(31,93,122,.18);
+    }
+    .link-btn.alt{
+      color:#92400E;
+      background:rgba(245,158,11,.14);
+      border-color:rgba(245,158,11,.22);
+    }
+
+    .meal{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      background:#F8FAFC;
+      border:1px solid var(--line);
+    }
+
+    .meal strong{font-size:13px}
+    .meal small{color:var(--muted)}
+    .meal .price{
+      white-space:nowrap;
+      font-weight:900;
+    }
+
+    .note{
+      margin-top:14px;
+      padding:12px;
+      border-radius:14px;
+      background:#F8FAFC;
+      border:1px dashed #CBD5E1;
+      color:#475569;
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .footer-space{height:20px}
+
+    @media (min-width: 860px){
+      .title{font-size:22px}
+      .filters-grid{grid-template-columns:1fr 1fr 1fr 1fr}
+      .quickbar{grid-template-columns:1.2fr .8fr}
+      .day-title{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="title-wrap">
+        <div class="title" id="tripTitle">Amsterdam — Roteiro Interativo</div>
+        <div class="subtitle" id="tripSub">Stayokay Amsterdam Oost → centro → volta noturna · estudante · foco em fotos + custo-benefício</div>
+      </div>
+
+      <div class="stats">
+        <div class="pill" title="Atividades concluídas">
+          <span class="dot done"></span>
+          <span><strong id="doneCount">0</strong>/<span id="totalCount">0</span> concluídas</span>
+        </div>
+        <div class="pill" title="Gasto estimado das atividades pagas concluídas">
+          <span class="dot money"></span>
+          <span><strong id="spent">€0</strong> / <span id="budget">€0</span></span>
+        </div>
+        <button class="btn secondary" id="toggleFilters" aria-expanded="false" aria-controls="filtersPanel">
+          <span>Filtros</span><span aria-hidden="true">▾</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="filters" id="filtersPanel">
+      <div class="filters-card">
+        <div class="filters-grid" style="display:grid;grid-template-columns:1fr;gap:10px">
+          <div class="field">
+            <label for="dayFilter">Dia</label>
+            <select id="dayFilter">
+              <option value="all">Todos</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="typeFilter">Tipo</label>
+            <select id="typeFilter">
+              <option value="all">Todos</option>
+              <option value="imperdivel">Imperdíveis</option>
+              <option value="gratis">Grátis</option>
+              <option value="pago">Pagos</option>
+              <option value="comida">Comida</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="budgetInput">Orçamento total (€ por pessoa)</label>
+            <input id="budgetInput" type="number" min="0" step="1" placeholder="Ex: 120">
+          </div>
+
+          <div class="field">
+            <label for="transportFilter">Estilo</label>
+            <select id="transportFilter">
+              <option value="all">Tudo</option>
+              <option value="ape">Mais a pé</option>
+              <option value="transporte">Com transporte</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn primary" id="saveBudget">Salvar orçamento</button>
+          <button class="btn secondary" id="resetChecks">Resetar checkboxes</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="quickbar">
+      <div class="info-card">
+        <p class="info-title">Base logística</p>
+        <div class="info-text">
+          <strong>Hotel:</strong> Stayokay Hostel Amsterdam Oost, Timorplein 21, Zeeburg.<br>
+          Estratégia: usar transporte só para <strong>hostel ↔ centro</strong> e blocos mais longos; dentro do centro, fazer o máximo <strong>a pé</strong> para aproveitar as fotos dos canais.
+        </div>
+        <div class="chips">
+          <span class="chip">📍 Timorplein 21</span>
+          <span class="chip">🚋 Tram / metro só quando compensa</span>
+          <span class="chip">📸 foco em spots famosos</span>
+          <span class="chip">💶 estudante / custo-benefício</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <p class="info-title">Comidas típicas para testar</p>
+        <div class="info-text">
+          Stroopwafel, fries (patat), kroket, bitterballen, poffertjes e, se quiser algo mais “1 vez na vida”, a <strong>Heineken Experience</strong>.
+        </div>
+        <div class="chips">
+          <span class="chip">🥐 café: €5–7</span>
+          <span class="chip">🍝 almoço: ~€12</span>
+          <span class="chip">🍔 jantar: ~€15</span>
+          <span class="chip">🍦 sorvete/doce: ~€6</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="days" id="daysContainer"></section>
+
+    <div class="note">
+      <strong>Como usar:</strong> marque o que já fez ✅. O progresso fica salvo no navegador via <code>localStorage</code>.
+      O gasto soma apenas o valor estimado das atividades pagas/comida marcadas como concluídas.
+      Você pode abrir no GitHub Pages e usar no iPhone como “app” pela tela inicial.
+    </div>
+
+    <div class="footer-space"></div>
+  </main>
+
+  <script>
+    const DATA = {
+      viagem: {
+        titulo: "Amsterdam — Roteiro Interativo",
+        periodo: "31/03 a 03/04",
+        base: "Stayokay Amsterdam Oost, Timorplein 21",
+        saida_final: "03/04 às 13:30 — Piarcoplein, 1043 DW Amsterdam (Sloterdijk)",
+        orcamento_total: 0
+      },
+      dias: [
+        {
+          data: "31/03",
+          titulo: "Chegada + centro clássico + canais à noite",
+          zona: "Dam / Damrak / Red Light / Amstel / Nine Streets",
+          clima: "Livre / dependente do dia",
+          deslocamento_base: "Hotel → centro de tram/metro; centro a pé; volta noturna de tram",
+          atividades: [
+            {
+              horario: "15:00-15:30",
+              local: "Stayokay Amsterdam Oost → centro",
+              duracao: "30min",
+              valor: "Transporte local",
+              custo_eur: 4,
+              tipo: "pago",
+              estilo: "transporte",
+              categoria: "move",
+              observacoes: "Use transporte só para chegar no miolo. Depois quase tudo pode ser feito a pé.",
+              coordenadas: "52.3727,4.8936"
+            },
+            {
+              horario: "15:30-17:30",
+              local: "Dam Square + Royal Palace (exterior) + Damrak",
+              duracao: "2h",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Primeiro bloco visual mais famoso de Amsterdam. Damrak é clássico para foto das casas/canal.",
+              coordenadas: "52.3731,4.8922"
+            },
+            {
+              horario: "17:30-18:15",
+              local: "Magere Brug (Skinny Bridge) + Amstel (golden hour)",
+              duracao: "45min",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Um dos spots mais bonitos da cidade para fotos de fim de tarde.",
+              coordenadas: "52.3667,4.9042"
+            },
+            {
+              horario: "19:00-20:00",
+              local: "Jantar barato: FEBO ou fries no centro",
+              duracao: "1h",
+              valor: "€11–15",
+              custo_eur: 13,
+              tipo: "comida",
+              estilo: "ape",
+              categoria: "comida",
+              observacoes: "Boa janta de estudante: snack forte, rápida e barata. FEBO costuma resolver bem.",
+              coordenadas: "52.3674,4.8908"
+            },
+            {
+              horario: "20:00-22:00",
+              local: "Nine Streets + canais iluminados",
+              duracao: "2h",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Melhor clima noturno visual sem gastar. Excelente para fotos com luzes e pontes.",
+              coordenadas: "52.3730,4.8839"
+            },
+            {
+              horario: "22:00-22:30",
+              local: "Volta para o hotel",
+              duracao: "30min",
+              valor: "Transporte local",
+              custo_eur: 4,
+              tipo: "pago",
+              estilo: "transporte",
+              categoria: "move",
+              observacoes: "Volte de transporte para economizar energia.",
+              coordenadas: "52.3607,4.9407"
+            }
+          ],
+          refeicoes: [
+            { tipo: "Jantar", local: "FEBO / fries no centro", preco: "€11–15", especialidade: "Kroket, fries, snacks" },
+            { tipo: "Doce", local: "Centro / canais", preco: "€4–6", especialidade: "Stroopwafel ou sorvete" }
+          ]
+        },
+        {
+          data: "01/04",
+          titulo: "Museumplein + De Pijp + Heineken + Foodhallen",
+          zona: "Museumplein / Albert Cuyp / Heineken / Oud-West",
+          clima: "Dia cheio",
+          deslocamento_base: "Hotel → Museumplein de transporte; resto do dia misto a pé + conexões curtas",
+          atividades: [
+            {
+              horario: "09:30-10:00",
+              local: "Hotel → Museumplein",
+              duracao: "30min",
+              valor: "Transporte local",
+              custo_eur: 4,
+              tipo: "pago",
+              estilo: "transporte",
+              categoria: "move",
+              observacoes: "Faça esse bloco cedo para pegar menos gente nas fotos.",
+              coordenadas: "52.3584,4.8811"
+            },
+            {
+              horario: "10:00-11:30",
+              local: "Museumplein + Rijksmuseum Tunnel (fotos)",
+              duracao: "1h30",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Um dos spots mais famosos para foto e vídeo. Não precisa entrar em museu para render bastante.",
+              coordenadas: "52.3599,4.8852"
+            },
+            {
+              horario: "11:45-13:15",
+              local: "Albert Cuyp Market + almoço rápido",
+              duracao: "1h30",
+              valor: "€8–14",
+              custo_eur: 12,
+              tipo: "comida",
+              estilo: "ape",
+              categoria: "comida",
+              observacoes: "Ótimo para comer barato e provar street food típica. Aqui vale stroopwafel, poffertjes e snacks.",
+              coordenadas: "52.3530,4.8937"
+            },
+            {
+              horario: "13:15-13:35",
+              local: "Mercado / bairro → Heineken Experience",
+              duracao: "20min",
+              valor: "A pé ou transporte curto",
+              custo_eur: 2,
+              tipo: "pago",
+              estilo: "transporte",
+              categoria: "move",
+              observacoes: "Dá para fazer a pé dependendo do ritmo.",
+              coordenadas: "52.3579,4.8910"
+            },
+            {
+              horario: "14:00-16:00",
+              local: "Heineken Experience",
+              duracao: "2h",
+              valor: "€24,95",
+              custo_eur: 25,
+              tipo: "pago",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Experiência paga principal. Vale como a atração '1 vez na vida' do roteiro.",
+              coordenadas: "52.3579,4.8910"
+            },
+            {
+              horario: "16:15-18:00",
+              local: "Canal walk leve / De Pijp / canais próximos",
+              duracao: "1h45",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Hora boa para andar, descansar e continuar fazendo fotos.",
+              coordenadas: "52.3612,4.8920"
+            },
+            {
+              horario: "19:00-21:00",
+              local: "Foodhallen (jantar + vibe)",
+              duracao: "2h",
+              valor: "€12–18",
+              custo_eur: 15,
+              tipo: "comida",
+              estilo: "transporte",
+              categoria: "comida",
+              observacoes: "Perfeito para grupo: cada um pega o que quer, sem estourar muito o orçamento.",
+              coordenadas: "52.3670,4.8689"
+            },
+            {
+              horario: "21:00-23:00",
+              local: "Leidseplein / noite leve",
+              duracao: "2h",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Passeio noturno famoso; gastar aqui é opcional.",
+              coordenadas: "52.3649,4.8838"
+            }
+          ],
+          refeicoes: [
+            { tipo: "Café da manhã", local: "Supermercado perto do hostel", preco: "€5–7", especialidade: "Iogurte, pão, fruta, café" },
+            { tipo: "Almoço", local: "Albert Cuyp Market", preco: "€8–14", especialidade: "Stroopwafel, poffertjes, street food" },
+            { tipo: "Jantar", local: "Foodhallen", preco: "€12–18", especialidade: "Food hall variado" }
+          ]
+        },
+        {
+          data: "02/04",
+          titulo: "Jordaan + canal cruise + NEMO rooftop + centro final",
+          zona: "Jordaan / Canal Belt / NEMO / Centraal",
+          clima: "Dia visual / barato",
+          deslocamento_base: "Maior parte a pé; só usar transporte nos extremos",
+          atividades: [
+            {
+              horario: "09:30-10:00",
+              local: "Hotel → Jordaan / centro",
+              duracao: "30min",
+              valor: "Transporte local",
+              custo_eur: 4,
+              tipo: "pago",
+              estilo: "transporte",
+              categoria: "move",
+              observacoes: "Chegue cedo para pegar o bairro mais vazio.",
+              coordenadas: "52.3760,4.8830"
+            },
+            {
+              horario: "10:00-12:00",
+              local: "Jordaan + Nine Streets + pontes dos canais",
+              duracao: "2h",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Talvez a área mais bonita da cidade para andar e fotografar.",
+              coordenadas: "52.3745,4.8796"
+            },
+            {
+              horario: "12:00-13:00",
+              local: "Almoço simples no centro",
+              duracao: "1h",
+              valor: "€10–14",
+              custo_eur: 12,
+              tipo: "comida",
+              estilo: "ape",
+              categoria: "comida",
+              observacoes: "Mantenha simples para sobrar orçamento para o passeio pago opcional.",
+              coordenadas: "52.3736,4.8920"
+            },
+            {
+              horario: "13:30-14:45",
+              local: "Canal cruise (opcional, mas recomendado)",
+              duracao: "1h15",
+              valor: "€14,50+",
+              custo_eur: 15,
+              tipo: "pago",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Se quiser uma segunda experiência paga clássica, essa é a melhor escolha.",
+              coordenadas: "52.3776,4.8975"
+            },
+            {
+              horario: "15:15-17:00",
+              local: "NEMO Rooftop",
+              duracao: "1h45",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Uma das melhores vistas gratuitas da cidade.",
+              coordenadas: "52.3741,4.9126"
+            },
+            {
+              horario: "17:15-19:00",
+              local: "Damrak / Centraal / fotos finais",
+              duracao: "1h45",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Feche o dia com as fotos mais clássicas do centro.",
+              coordenadas: "52.3775,4.8970"
+            },
+            {
+              horario: "19:00-20:00",
+              local: "Jantar barato / fries / sanduíche",
+              duracao: "1h",
+              valor: "€12–15",
+              custo_eur: 14,
+              tipo: "comida",
+              estilo: "ape",
+              categoria: "comida",
+              observacoes: "Dia ideal para jantar simples e economizar.",
+              coordenadas: "52.3738,4.8910"
+            }
+          ],
+          refeicoes: [
+            { tipo: "Café da manhã", local: "Mercado / supermercado", preco: "€5–7", especialidade: "Itens básicos" },
+            { tipo: "Almoço", local: "Centro", preco: "€10–14", especialidade: "Sanduíche, snack ou noodles" },
+            { tipo: "Jantar", local: "Centro", preco: "€12–15", especialidade: "Fries, FEBO, comida simples" }
+          ]
+        },
+        {
+          data: "03/04",
+          titulo: "Últimas fotos + saída para Sloterdijk",
+          zona: "Centro leve / volta hotel / Sloterdijk",
+          clima: "Manhã curta",
+          deslocamento_base: "Centro rápido → hotel → Sloterdijk",
+          atividades: [
+            {
+              horario: "09:30-10:30",
+              local: "Últimas fotos no centro (Damrak / canais)",
+              duracao: "1h",
+              valor: "GRÁTIS",
+              custo_eur: 0,
+              tipo: "gratis",
+              estilo: "ape",
+              categoria: "imperdivel",
+              observacoes: "Escolha apenas 1 zona que vocês gostaram mais para não se cansar.",
+              coordenadas: "52.3770,4.8965"
+            },
+            {
+              horario: "10:30-11:15",
+              local: "Brunch / almoço leve",
+              duracao: "45min",
+              valor: "€8–12",
+              custo_eur: 10,
+              tipo: "comida",
+              estilo: "ape",
+              categoria: "comida",
+              observacoes: "Não complique nesse dia. Comam algo rápido e prático.",
+              coordenadas: "52.3736,4.8920"
+            },
+            {
+              horario: "11:15-12:00",
+              local: "Volta ao hotel + pegar malas",
+              duracao: "45min",
+              valor: "Transporte local",
+              custo_eur: 4,
+              tipo: "pago",
+              estilo: "transporte",
+              categoria: "move",
+              observacoes: "Deixe margem para não correr risco.",
+              coordenadas: "52.3607,4.9407"
+            },
+            {
+              horario: "12:00-13:15",
+              local: "Hotel → Sloterdijk / Piarcoplein",
+              duracao: "1h15",
+              valor: "Transporte local",
+              custo_eur: 5,
+              tipo: "pago",
+              estilo: "transporte",
+              categoria: "move",
+              observacoes: "Chegue cedo. Piarcoplein fica ao lado da estação Sloterdijk.",
+              coordenadas: "52.3894,4.8387"
+            }
+          ],
+          refeicoes: [
+            { tipo: "Brunch", local: "Centro", preco: "€8–12", especialidade: "Leve e rápido" }
+          ]
+        }
+      ],
+      mercados: [
+        {
+          nome: "Albert Heijn – Land van Cocagneplein 3",
+          zona: "Perto do hostel",
+          observacoes: "Bom para café da manhã barato, água, snacks e janta econômica.",
+          coordenadas: "52.3587,4.9338"
+        },
+        {
+          nome: "Albert Heijn – Molukkenstraat 101 A",
+          zona: "Perto do hostel / Oost",
+          observacoes: "Boa opção de abastecimento perto da base.",
+          coordenadas: "52.3635,4.9387"
+        },
+        {
+          nome: "Albert Heijn – Cornelis Troostplein 11",
+          zona: "De Pijp",
+          observacoes: "Útil no dia do Albert Cuyp Market.",
+          coordenadas: "52.3518,4.8927"
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "amsterdam_roteiro_v1";
+
+    const DEFAULT_STATE = {
+      budgetTotal: DATA.viagem.orcamento_total || 0,
+      completed: {},
+      openDays: {},
+      filters: {
+        day: "all",
+        type: "all",
+        transport: "all"
+      }
+    };
+
+    function safeParse(str, fallback){
+      try { return JSON.parse(str) ?? fallback; } catch { return fallback; }
+    }
+
+    function loadState(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? { ...DEFAULT_STATE, ...safeParse(raw, {}) } : { ...DEFAULT_STATE };
+    }
+
+    let state = loadState();
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function moneyEUR(n){
+      const v = Math.max(0, Math.round((Number(n) || 0) * 100) / 100);
+      return "€" + (Number.isInteger(v) ? v.toString() : v.toFixed(2));
+    }
+
+    function dayKey(day){
+      return day.data.replace(/\//g, "-");
+    }
+
+    function actId(day, index){
+      return `${dayKey(day)}_a${index}`;
+    }
+
+    function mapsLink(coords){
+      const q = encodeURIComponent(coords || "");
+      return coords ? `https://www.google.com/maps?q=${q}` : "https://www.google.com/maps";
+    }
+
+    function populateDayFilter(){
+      const select = document.getElementById("dayFilter");
+      DATA.dias.forEach((day) => {
+        const opt = document.createElement("option");
+        opt.value = dayKey(day);
+        opt.textContent = `${day.data} — ${day.titulo}`;
+        select.appendChild(opt);
+      });
+      select.value = state.filters.day || "all";
+    }
+
+    function getFilteredDays(){
+      return DATA.dias.filter((day) => {
+        if (state.filters.day !== "all" && dayKey(day) !== state.filters.day) return false;
+        return true;
+      });
+    }
+
+    function getFilteredActivities(day){
+      return day.atividades
+        .map((a, idx) => ({...a, __idx: idx}))
+        .filter((a) => {
+          if (state.filters.type === "imperdivel" && a.categoria !== "imperdivel") return false;
+          if (state.filters.type === "gratis" && a.tipo !== "gratis") return false;
+          if (state.filters.type === "pago" && a.tipo !== "pago") return false;
+          if (state.filters.type === "comida" && a.categoria !== "comida") return false;
+          if (state.filters.transport === "ape" && a.estilo !== "ape") return false;
+          if (state.filters.transport === "transporte" && a.estilo !== "transporte") return false;
+          return true;
+        });
+    }
+
+    function computeTotals(){
+      let total = 0;
+      let done = 0;
+      let spent = 0;
+
+      DATA.dias.forEach((day) => {
+        const acts = getFilteredActivities(day);
+        acts.forEach((a) => {
+          total++;
+          const id = actId(day, a.__idx);
+          const isDone = !!state.completed[id];
+          if (isDone){
+            done++;
+            spent += Math.max(0, Number(a.custo_eur || 0));
+          }
+        });
+      });
+
+      return { total, done, spent };
+    }
+
+    function setHeader(){
+      document.getElementById("tripTitle").textContent = DATA.viagem.titulo;
+      document.getElementById("tripSub").textContent =
+        `${DATA.viagem.base} · saída final: ${DATA.viagem.saida_final}`;
+      document.getElementById("budget").textContent = moneyEUR(state.budgetTotal || 0);
+    }
+
+    function render(){
+      setHeader();
+
+      const { total, done, spent } = computeTotals();
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("doneCount").textContent = done;
+      document.getElementById("spent").textContent = moneyEUR(spent);
+
+      document.getElementById("budgetInput").value = state.budgetTotal ? String(state.budgetTotal) : "";
+      document.getElementById("typeFilter").value = state.filters.type || "all";
+      document.getElementById("transportFilter").value = state.filters.transport || "all";
+      document.getElementById("dayFilter").value = state.filters.day || "all";
+
+      const container = document.getElementById("daysContainer");
+      container.innerHTML = "";
+
+      const filteredDays = getFilteredDays();
+
+      filteredDays.forEach((day) => {
+        const key = dayKey(day);
+        const isOpen = !!state.openDays[key];
+        const acts = getFilteredActivities(day);
+        const doneInDay = acts.filter(a => state.completed[actId(day, a.__idx)]).length;
+
+        const article = document.createElement("article");
+        article.className = "day-card";
+
+        article.innerHTML = `
+          <div class="day-head">
+            <div class="day-left">
+              <div class="badges">
+                <span class="badge city"><span class="mini"></span>Amsterdam</span>
+                <span class="badge date"><span class="mini"></span>${day.data}</span>
+                <span class="badge zone"><span class="mini"></span>${day.zona}</span>
+                <span class="badge progress"><span class="mini"></span>${doneInDay}/${acts.length}</span>
+              </div>
+
+              <h2 class="day-title">${day.titulo}</h2>
+              <div class="day-sub">
+                <strong>Base:</strong> ${day.deslocamento_base}<br>
+                <strong>Bloco do dia:</strong> ${day.clima}
+              </div>
+              <div class="wx">📍 ${day.deslocamento_base}</div>
+            </div>
+
+            <button class="toggle" data-day="${key}" aria-expanded="${isOpen}">
+              <span>${isOpen ? "Ocultar" : "Ver"} detalhes</span>
+              <span aria-hidden="true">${isOpen ? "▴" : "▾"}</span>
+            </button>
+          </div>
+
+          <div class="day-body ${isOpen ? "open" : ""}" id="body_${key}">
+            <div class="section">
+              <div class="section-title">Passeios e blocos <span>toque no checkbox para marcar</span></div>
+              <div id="acts_${key}"></div>
+            </div>
+
+            <div class="section">
+              <div class="section-title">Comidas e refeições sugeridas <span>baratas / custo-benefício</span></div>
+              <div id="meals_${key}"></div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(article);
+
+        const actsWrap = article.querySelector(`#acts_${key}`);
+        if (acts.length === 0){
+          const empty = document.createElement("div");
+          empty.className = "meal";
+          empty.innerHTML = `<div><strong>Nada para mostrar</strong><br><small>Ajuste os filtros.</small></div><div class="price">—</div>`;
+          actsWrap.appendChild(empty);
+        } else {
+          acts.forEach((a) => {
+            const id = actId(day, a.__idx);
+            const checked = !!state.completed[id];
+            const paid = Number(a.custo_eur || 0) > 0 && a.tipo !== "gratis";
+            const paidTag = paid ? `<span class="tag paid">Pago</span>` : `<span class="tag free">Grátis</span>`;
+            const catTag = a.categoria === "imperdivel"
+              ? `<span class="tag must">Imperdível</span>`
+              : a.categoria === "comida"
+              ? `<span class="tag food">Comida</span>`
+              : `<span class="tag move">Deslocamento</span>`;
+
+            const node = document.createElement("div");
+            node.className = "activity";
+            node.innerHTML = `
+              <input class="check" type="checkbox" data-id="${id}" ${checked ? "checked" : ""} aria-label="Concluir ${a.local}">
+              <div class="act-main">
+                <p class="act-name">${a.local}</p>
+                <div class="act-meta">
+                  <span class="tag time">⏱️ ${a.horario} · ${a.duracao}</span>
+                  <span class="tag ${a.estilo === "ape" ? "free" : "move"}">${a.estilo === "ape" ? "Mais a pé" : "Com transporte"}</span>
+                  ${paidTag}
+                  ${catTag}
+                </div>
+                <div class="act-desc">
+                  <div><strong>Preço:</strong> ${a.valor}</div>
+                  <div><strong>Observações:</strong> ${a.observacoes}</div>
+                </div>
+                <div class="act-actions">
+                  <a class="link-btn" href="${mapsLink(a.coordenadas)}" target="_blank" rel="noopener">📍 Abrir no Maps</a>
+                </div>
+              </div>
+            `;
+            actsWrap.appendChild(node);
+          });
+        }
+
+        const mealsWrap = article.querySelector(`#meals_${key}`);
+        (day.refeicoes || []).forEach((m) => {
+          const node = document.createElement("div");
+          node.className = "meal";
+          node.innerHTML = `
+            <div>
+              <strong>${m.tipo} · ${m.local}</strong><br>
+              <small>${m.especialidade}</small>
+            </div>
+            <div class="price">${m.preco}</div>
+          `;
+          mealsWrap.appendChild(node);
+        });
+
+        article.querySelector(`.toggle[data-day="${key}"]`).addEventListener("click", () => {
+          state.openDays[key] = !state.openDays[key];
+          saveState();
+          render();
+        });
+      });
+
+      bindCheckboxes();
+    }
+
+    function bindCheckboxes(){
+      document.querySelectorAll("input.check[data-id]").forEach((input) => {
+        input.addEventListener("change", (e) => {
+          const id = e.target.getAttribute("data-id");
+          state.completed[id] = e.target.checked;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    document.getElementById("toggleFilters").addEventListener("click", () => {
+      const panel = document.getElementById("filtersPanel");
+      const open = panel.classList.toggle("open");
+      document.getElementById("toggleFilters").setAttribute("aria-expanded", String(open));
+    });
+
+    document.getElementById("dayFilter").addEventListener("change", (e) => {
+      state.filters.day = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("typeFilter").addEventListener("change", (e) => {
+      state.filters.type = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("transportFilter").addEventListener("change", (e) => {
+      state.filters.transport = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("saveBudget").addEventListener("click", () => {
+      const v = Number(document.getElementById("budgetInput").value || 0);
+      state.budgetTotal = Math.max(0, Math.round(v));
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetChecks").addEventListener("click", () => {
+      if (!confirm("Resetar todas as atividades como não concluídas?")) return;
+      state.completed = {};
+      saveState();
+      render();
+    });
+
+    populateDayFilter();
+    render();
+  </script>
+</body>
+</html>
